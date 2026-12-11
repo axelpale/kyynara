@@ -253,7 +253,7 @@
             minimumFractionDigits: 1,
             maximumFractionDigits: 1
           })
-          return `🌡️ ${localTemp} °C`
+          return `🌡️&nbsp;${localTemp}&nbsp;°C`
         } else {
           console.warn('No numerical temperature found.')
           return ''
@@ -270,8 +270,11 @@
       timeEl.classList.remove('hidden')
 
       const tempEl = document.getElementById('temperature')
-      tempEl.innerHTML = await getLocalTemperature()
-      tempEl.classList.remove('hidden')
+      const tempTxt = await getLocalTemperature()
+      if (tempTxt) {
+        tempEl.innerHTML = tempTxt
+        tempEl.classList.remove('hidden')
+      }
 
       const weatherDropdownToggleEl = document.getElementById('weather-dropdown-toggle')
       weatherDropdownToggleEl.addEventListener('click', (ev) => {
@@ -327,7 +330,7 @@
     </p>
     <p class="footnote">
       Säätiedot <a href="https://www.ilmatieteenlaitos.fi/saa/jokioinen">Ilmatieteen laitos</a><br>
-      Sivu päivitetty 18.9.2026 <a href="https://www.akselipalen.com">A.Palén</a><br>
+      Sivu päivitetty 11.12.2026 <a href="https://www.akselipalen.com">A.Palén</a><br>
     </p>
   </div>
 </body>
