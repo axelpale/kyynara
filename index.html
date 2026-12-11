@@ -264,6 +264,32 @@
       }
     }
 
+    async function getElectricityPrice() {
+      const endpoint = 'https://spotwave.eu/api/spotprice/current?country=FI'
+      const response = await fetch(endpoint)
+
+      if (!response.ok) {
+        console.warn(`Electricity price request failed: ${response.status}`)
+        return ''
+      }
+
+      try {
+        const data = await response.json()
+        if (!data.eurPerKwh) {
+          console.warn('Unexpected electricity price response object.')
+          return ''
+        }
+        // Add VAT and convert to cents
+        const centPerKwh = data.eurPerKwh * 125.5
+        const prettyPrice = centPerKwh.toFixed(2).replace('.', ',')
+
+        return `⚡️&nbsp;${prettyPrice}&nbsp;snt/kWh`
+      } catch (error) {
+        console.error(error)
+        return ''
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
       const timeEl = document.getElementById('timestamp')
       timeEl.innerHTML = getPrettyDateTime()
@@ -274,6 +300,13 @@
       if (tempTxt) {
         tempEl.innerHTML = tempTxt
         tempEl.classList.remove('hidden')
+      }
+
+      const elecEl = document.getElementById('electricity')
+      const elecTxt = await getElectricityPrice()
+      if (elecTxt) {
+        elecEl.innerHTML = elecTxt
+        elecEl.classList.remove('hidden')
       }
 
       const weatherDropdownToggleEl = document.getElementById('weather-dropdown-toggle')
@@ -294,6 +327,7 @@
     <p class="quick-info-row">
       <span id="timestamp" class="timestamp hidden"></span>
       <span id="temperature" class="temperature hidden"></span>
+      <span id="electricity" class="electricity hidden"></span>
     </p>
     <p>
       <div id="weather-dropdown-toggle" class="dropdown-toggle"><span class="symbol symbol-active"> ▲</span><span class="symbol symbol-passive"> ▽</span></div>
@@ -330,6 +364,7 @@
     </p>
     <p class="footnote">
       Säätiedot <a href="https://www.ilmatieteenlaitos.fi/saa/jokioinen">Ilmatieteen laitos</a><br>
+      Sähkön hintatiedot <a href="https://spotwave.eu/">SpotWave</a><br>
       Sivu päivitetty 11.12.2026 <a href="https://www.akselipalen.com">A.Palén</a><br>
     </p>
   </div>
